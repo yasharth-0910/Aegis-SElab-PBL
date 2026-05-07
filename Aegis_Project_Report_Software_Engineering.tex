@@ -1,0 +1,395 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{setspace}
+\usepackage{amsmath}
+
+\hypersetup{colorlinks=true, linkcolor=blue, urlcolor=blue}
+\setstretch{1.12}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+
+
+\begin{document}
+\section*{Abstract}
+Aegis is a full-stack community safety platform that predicts crime severity for Chicago community areas using an AI/ML model and presents the results through a web application. The system combines a FastAPI-based machine learning service with a Next.js frontend that provides authentication, an interactive safety map, route planning, trend analytics, family tracking, and SOS support. The platform converts model output into a user-friendly safety score so that users can interpret risk levels quickly and consistently across maps, comparisons, and charts. From a software engineering perspective, the project follows a Waterfall-based SDLC with clear phase boundaries for requirements, design, implementation, testing, deployment, and maintenance. The solution emphasizes separation of concerns, modularity, and reusable components, while keeping the ML pipeline encapsulated as a deployable artifact. Data preparation and feature engineering are documented in EDA notebooks, and the training pipeline uses temporal and lag-based features with an XGBoost regressor for robust tabular prediction. The report details the architecture, website implementation, API contracts, database schema, quality attributes, and limitations, and it outlines future improvements such as secure authentication, batched inference, and model monitoring for long-term reliability.
+
+\newpage
+
+\section{Project Overview}
+\subsection{Project Name}
+Aegis -- Community Safety Intelligence Platform
+
+\subsection{Problem Statement}
+Citizens need a simple, intuitive way to understand risk levels in different city areas, compare neighborhoods, plan safer routes, and act quickly during emergencies. Raw crime data is difficult to interpret directly, so the platform transforms historical crime patterns into a usable safety score.
+
+\subsection{Project Objectives}
+\begin{itemize}[leftmargin=1.2em]
+  \item Predict area-wise crime severity from time and location inputs.
+  \item Convert model output into a user-friendly safety score.
+  \item Visualize unsafe and safe zones on an interactive map.
+  \item Support safer route planning using neighborhood adjacency.
+  \item Provide analytics, family tracking, and SOS workflows.
+  \item Build a maintainable, modular, and scalable software system.
+\end{itemize}
+
+\section{Software Development Methodology}
+\subsection{Methodology Used: Waterfall Model}
+The project is documented using the \textbf{Waterfall model}. Each phase was completed with clear outputs and approvals before moving to the next phase. This helped maintain structure across requirements, design, implementation, and testing.
+
+\subsection{Phase 1: Requirement Analysis}
+\begin{itemize}[leftmargin=1.2em]
+  \item Identified user needs: safety insights, area comparison, route planning, trends, and SOS.
+  \item Defined functional requirements for login, prediction, map visualization, and analytics.
+  \item Documented non-functional requirements for usability, performance, and reliability.
+\end{itemize}
+
+\subsection{Phase 2: System and Software Design}
+\begin{itemize}[leftmargin=1.2em]
+  \item Designed a three-part system: frontend web app, application APIs, and ML inference service.
+  \item Specified API contracts for authentication, SOS, and prediction.
+  \item Planned data flow from UI controls to model inference and visualization.
+\end{itemize}
+
+\subsection{Phase 3: Implementation}
+\begin{itemize}[leftmargin=1.2em]
+  \item Implemented Next.js UI and route handlers.
+  \item Built feature engineering and ML pipeline (XGBoost).
+  \item Implemented FastAPI inference service and model loading.
+\end{itemize}
+
+\subsection{Phase 4: Testing}
+\begin{itemize}[leftmargin=1.2em]
+  \item Functional testing of login, map, search, routing, trends, and SOS.
+  \item API testing for valid and invalid payloads.
+  \item UI testing for charts, modals, loaders, and navigation.
+\end{itemize}
+
+\subsection{Phase 5: Deployment}
+\begin{itemize}[leftmargin=1.2em]
+  \item Web app can be deployed on Vercel/Node hosting.
+  \item ML inference service deployed separately for scalability.
+\end{itemize}
+
+\subsection{Phase 6: Maintenance}
+\begin{itemize}[leftmargin=1.2em]
+  \item Planned improvements: secure auth, batching predictions, model monitoring.
+\end{itemize}
+
+\section{Software Engineering Principles Applied}
+\subsection{Separation of Concerns}
+The project clearly separates responsibilities:
+\begin{itemize}[leftmargin=1.2em]
+  \item Machine learning logic lives in the FastAPI service.
+  \item User interface and interaction logic live in the Next.js frontend.
+  \item Authentication and SOS actions are handled through dedicated API routes.
+\end{itemize}
+This makes the codebase easier to understand and modify.
+
+\subsection{Modularity}
+Each major feature is implemented as a separate module:
+\begin{itemize}[leftmargin=1.2em]
+  \item Authentication module
+  \item Crime heatmap module
+  \item Area comparison module
+  \item Route planning module
+  \item Trend analytics module
+  \item SOS emergency module
+\end{itemize}
+Modularity improves maintainability and enables parallel development.
+
+\subsection{Reusability}
+Common logic is reused across the project:
+\begin{itemize}[leftmargin=1.2em]
+  \item Safety conversion formulas are reused across map, search, route, and trends pages.
+  \item Common UI patterns such as cards, buttons, and status colors are repeated consistently.
+  \item The prediction API is called by multiple frontend modules.
+\end{itemize}
+
+\subsection{Abstraction}
+The system hides low-level details from the user:
+\begin{itemize}[leftmargin=1.2em]
+  \item Users see safety zones and route recommendations, not raw model internals.
+  \item The frontend calls a simple \texttt{/predict} endpoint instead of directly manipulating the model pipeline.
+  \item The UI abstracts complex crime data into easy-to-read charts and colors.
+\end{itemize}
+
+\subsection{Encapsulation}
+Data and behavior are grouped together in specific modules:
+\begin{itemize}[leftmargin=1.2em]
+  \item The feature engineering class encapsulates transformation logic.
+  \item React components encapsulate local UI state.
+  \item API handlers encapsulate request validation and response generation.
+\end{itemize}
+
+\subsection{Scalability}
+The architecture is scalable because it separates the model service from the website:
+\begin{itemize}[leftmargin=1.2em]
+  \item The ML API can be scaled independently from the frontend.
+  \item Future endpoints can be added without changing the UI architecture heavily.
+  \item Caching and batching can be introduced later to reduce repeated model calls.
+\end{itemize}
+
+\subsection{Maintainability}
+Maintainability is improved through:
+\begin{itemize}[leftmargin=1.2em]
+  \item Clear folder structure
+  \item Reusable components
+  \item TypeScript type safety in frontend
+  \item Well-defined API contracts
+  \item Separated backend services
+\end{itemize}
+
+\subsection{Testability}
+The code structure supports testing at several levels:
+\begin{itemize}[leftmargin=1.2em]
+  \item Unit testing of feature engineering and utility functions
+  \item API testing of login, signup, user, SOS, and prediction endpoints
+  \item UI testing of tab navigation and data rendering
+  \item Integration testing of frontend-to-backend requests
+\end{itemize}
+
+\section{Architecture Design}
+\subsection{High-Level Architecture}
+The system has three major parts:
+\begin{enumerate}[leftmargin=1.2em]
+  \item \textbf{Frontend Web App} -- Next.js and React user interface
+  \item \textbf{Application APIs} -- auth and SOS routes inside Next.js
+  \item \textbf{ML Inference Service} -- FastAPI prediction backend
+\end{enumerate}
+
+\subsection{Architecture Style}
+The design is a \textbf{client-server, service-oriented architecture}:
+\begin{itemize}[leftmargin=1.2em]
+  \item The client requests data and renders visuals.
+  \item The service layer performs authentication, data access, and safety prediction.
+  \item The ML service behaves like an independent microservice.
+\end{itemize}
+
+\subsection{Data Flow}
+Typical data flow is:
+\[
+\text{User Input} \rightarrow \text{Frontend} \rightarrow \text{Prediction API} \rightarrow \text{Safety Score} \rightarrow \text{UI Visualization}
+\]
+
+\section{Module-Wise Description}
+\subsection{Authentication Module}
+\begin{itemize}[leftmargin=1.2em]
+  \item Sign-up and login pages are provided in the web app.
+  \item User data is stored in PostgreSQL.
+  \item Simple token-based session handling is used for demonstration.
+\end{itemize}
+
+\subsection{Crime Map Module}
+\begin{itemize}[leftmargin=1.2em]
+  \item Loads Chicago community boundaries from an SVG file.
+  \item Requests prediction scores for each area.
+  \item Maps score values to colors and safety categories.
+  \item Shows detailed information in a modal on click.
+\end{itemize}
+
+\subsection{Search / Comparison Module}
+\begin{itemize}[leftmargin=1.2em]
+  \item Compares two community areas in real time.
+  \item Displays both predicted safety and historical CSV-based crime statistics.
+  \item Helps users compare neighborhoods before travel or relocation.
+\end{itemize}
+
+\subsection{Route Planning Module}
+\begin{itemize}[leftmargin=1.2em]
+  \item Uses a community adjacency graph.
+  \item Generates possible paths between start and destination areas.
+  \item Ranks routes using average predicted safety.
+  \item Supports the principle of decision support through data.
+\end{itemize}
+
+\subsection{Trends and Analytics Module}
+\begin{itemize}[leftmargin=1.2em]
+  \item Shows monthly, hourly, and yearly patterns.
+  \item Uses charting for visual interpretation.
+  \item Helps users understand temporal safety changes.
+\end{itemize}
+
+\subsection{SOS Module}
+\begin{itemize}[leftmargin=1.2em]
+  \item Allows emergency alert triggering with a countdown.
+  \item Captures geolocation and forwards alert data.
+  \item Includes quick dial to emergency services.
+\end{itemize}
+
+\section{Website Implementation Details}
+\subsection{Routing and Navigation}
+\begin{itemize}[leftmargin=1.2em]
+  \item Entry flow: \texttt{/} redirects to \texttt{/splash}, then to \texttt{/login}.
+  \item Authenticated home: \texttt{/home} with tabbed navigation (Map, Family, Search, Route, Trends).
+  \item SOS flow: \texttt{/sos} with countdown, GPS capture, and alert trigger.
+\end{itemize}
+
+\subsection{Map Rendering and Interaction}
+\begin{itemize}[leftmargin=1.2em]
+  \item Chicago community boundaries are loaded from \texttt{public/chicago\_communities.svg}.
+  \item SVG paths are parsed and rendered dynamically in React.
+  \item Each community is colored by safety score and shows details on click.
+\end{itemize}
+
+\subsection{Charts and Analytics}
+\begin{itemize}[leftmargin=1.2em]
+  \item Trend visualizations use Chart.js (line and bar charts).
+  \item Monthly, hourly, and yearly safety patterns are generated by calling the prediction API.
+\end{itemize}
+
+\section{API Endpoints (Web App)}
+\begin{longtable}{@{}llp{9cm}@{}}
+	oprule
+Method & Path & Description \\
+\midrule
+POST & \texttt{/api/auth/signup} & Create user and return token. \\
+POST & \texttt{/api/auth/login} & Validate credentials and return token. \\
+GET  & \texttt{/api/auth/user} & Fetch authenticated user profile. \\
+PUT  & \texttt{/api/auth/user} & Update authenticated user profile. \\
+POST & \texttt{/api/sos/alert} & Validate token and simulate SOS alert. \\
+\bottomrule
+\end{longtable}
+
+\section{Database}
+\subsection{Connection}
+The application uses PostgreSQL via the \texttt{pg} client and a connection pool.
+
+\subsection{Schema (Users)}
+\begin{longtable}{@{}llp{7cm}@{}}
+	oprule
+Column & Type & Notes \\
+\midrule
+id & SERIAL & Primary key \\
+full\_name & VARCHAR(100) & Required \\
+email & VARCHAR(100) & Unique, required \\
+password & VARCHAR(200) & Stored as plain text in current dev flow \\
+created\_at & TIMESTAMP & Default current time \\
+\bottomrule
+\end{longtable}
+
+\section{EDA and Data Preparation}
+\begin{itemize}[leftmargin=1.2em]
+  \item EDA and cleaning are documented in notebooks (e.g., \texttt{EDA\_1.ipynb}, \texttt{initial\_cleaning.ipynb}).
+  \item Data is aggregated by community area, month, hour, and year.
+  \item Severity score is derived as the prediction target used for model training.
+\end{itemize}
+
+\section{Machine Learning Component from a Software Engineering View}
+\subsection{Purpose}
+The AIML side of the project acts as a prediction engine. Its job is to transform structured inputs into a severity estimate that the software can use.
+
+\subsection{Model Pipeline}
+The prediction pipeline contains:
+\begin{itemize}[leftmargin=1.2em]
+  \item Custom feature engineering
+  \item Categorical encoding
+  \item Numerical passthrough
+  \item XGBoost regression model
+\end{itemize}
+
+\subsection{Feature Engineering (From Codebase)}
+The transformer in \texttt{api/crime\_features.py} builds:
+\begin{itemize}[leftmargin=1.2em]
+  \item Seasonal features (\texttt{Season}, \texttt{Quarter})
+  \item Time bucket (\texttt{Time\_Bucket})
+  \item Lag features (\texttt{Lag\_1}, \texttt{Lag\_2}, \texttt{Lag\_3})
+  \item Rolling means (\texttt{Roll\_3}, \texttt{Roll\_6})
+  \item Crime count ratio (\texttt{Crime\_Count\_Ratio})
+\end{itemize}
+
+\subsection{Training Pipeline}
+The training script \texttt{train\_pipeline.py}:
+\begin{itemize}[leftmargin=1.2em]
+  \item Aggregates data by community area and time.
+  \item Splits by year (train years \texttt{< 2023}).
+  \item Uses \texttt{ColumnTransformer} for one-hot encoding and numeric passthrough.
+  \item Trains an \texttt{XGBRegressor} and saves the full pipeline.
+\end{itemize}
+
+\subsection{Model Artifact and Inference}
+The trained pipeline is serialized to \texttt{api/safety\_model\_bundle.pkl} and loaded by FastAPI.
+\begin{itemize}[leftmargin=1.2em]
+  \item Endpoint: \texttt{POST /predict}
+  \item Input: \texttt{Community\_Area, Month, Hour, Year}
+  \item Output: \texttt{\{severity\_score: float\}}
+\end{itemize}
+
+\subsection{Why This Is Good Software Engineering}
+\begin{itemize}[leftmargin=1.2em]
+  \item The model is packaged as a single deployable artifact.
+  \item The interface between UI and model is simple and stable.
+  \item The same endpoint can be reused by many frontend features.
+\end{itemize}
+
+\section{Quality Attributes}
+\subsection{Usability}
+The interface is visually simple and uses color-coded safety cues, making the data easy to understand.
+
+\subsection{Reliability}
+The app handles failed fetches with error messages and fallback states.
+
+\subsection{Performance}
+Prediction requests are cached in some modules to reduce repeated calls.
+
+\subsection{Security}
+The current version is prototype-level, but it demonstrates the need for stronger authentication, hashing, and token management in production.
+
+\section{Tools and Technologies}
+\begin{longtable}{|p{4cm}|p{10cm}|}
+\hline
+\textbf{Layer} & \textbf{Technology} \\
+\hline
+Frontend & Next.js, React, TypeScript, Tailwind CSS \\
+\hline
+Backend APIs & Next.js route handlers, FastAPI \\
+\hline
+Database & PostgreSQL via \texttt{pg} \\
+\hline
+Machine Learning & pandas, NumPy, scikit-learn, XGBoost, joblib \\
+\hline
+Visualization & Chart.js, SVG map rendering \\
+\hline
+Styling & Tailwind CSS, custom CSS animations \\
+\hline
+\end{longtable}
+
+\section{Testing Strategy}
+A full software engineering report should mention testing even if the project is still evolving.
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Functional testing:} login, signup, map rendering, route generation, SOS alert.
+  \item \textbf{API testing:} valid and invalid prediction payloads.
+  \item \textbf{UI testing:} responsive tabs, modals, loaders, chart views.
+  \item \textbf{Data validation:} required fields, type conversion, null handling.
+\end{itemize}
+
+\section{Limitations}
+\begin{itemize}[leftmargin=1.2em]
+  \item Authentication is simplified and not production secure.
+  \item The SOS backend is simulated rather than integrated with a real notification provider.
+  \item Some frontend modules depend on repeated prediction calls and can be optimized further.
+  \item Model performance depends on historical data quality and feature coverage.
+\end{itemize}
+
+\section{Future Enhancements}
+\begin{itemize}[leftmargin=1.2em]
+  \item Replace basic auth with secure JWT + bcrypt.
+  \item Add role-based access and user profile management.
+  \item Use SMS/push notification providers for SOS alerts.
+  \item Add observability, logging, and model drift monitoring.
+  \item Optimize route planning with stronger graph algorithms and batched scoring.
+\end{itemize}
+
+\section{Conclusion}
+Aegis is a strong example of a software engineering project that combines frontend engineering, backend API design, database management, and machine learning into one product. From a software engineering perspective, the most important ideas demonstrated by the project are modularity, separation of concerns, reusability, and maintainability within a Waterfall-based SDLC. The project is well-suited for an interview discussion because it shows both technical implementation and real-world problem solving.
+
+
+\end{document}
